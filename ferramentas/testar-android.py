@@ -26,6 +26,17 @@ def foto(nome):
         subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f, timeout=60)
 
 
+def desenhou(nome):
+    """A tela precisa ter desenho: o registro sozinho não prova isso."""
+    from PIL import Image
+    im = Image.open(fotos / f"{nome}.png").convert("RGB").resize((108, 240))
+    cores = len(set(im.getdata()))
+    print(f"cores na foto {nome}: {cores}")
+    if cores < 300:
+        print("\n".join(l for l in adb("logcat", "-d", check=False).splitlines() if re.search(r"godot|GLES|EGL|shader", l, re.I))[:14000])
+        falhar("A tela está sem desenho")
+
+
 def registro():
     return re.findall(r"\[feira\] (.*)", adb("logcat", "-d", check=False).replace("\r", ""))
 
@@ -84,6 +95,7 @@ print("primeira venda:", registro()[-1])
 tocar(partes["banca"])
 esperar(r"^nivel banca", 15)
 foto("2-primeira-melhoria")
+desenhou("2-primeira-melhoria")
 print("primeira melhoria comprada")
 
 for p, prazo in (("repositor", 200), ("atendente", 300), ("caixa", 300)):
