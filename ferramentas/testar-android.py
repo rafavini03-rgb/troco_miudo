@@ -49,7 +49,7 @@ def falhar(msg):
 
 
 def esperar(padrao, prazo, enquanto=None, vezes=1):
-    fim = time.time() + prazo
+    fim = time.time() + prazo * 4  # sem placa de vídeo, o jogo anda mais devagar
     while time.time() < fim:
         achados = [m for l in registro() if (m := re.search(padrao, l))]
         if len(achados) >= vezes:
@@ -76,10 +76,15 @@ def abrir():
 
 
 print("Android", adb("shell", "getprop", "ro.build.version.release").strip())
+# Avisos de lentidão de outros apps cobririam o jogo; a tela menor alivia a placa por software.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+adb("shell", "wm", "size", "540x1200")
+adb("shell", "wm", "density", "210")
+time.sleep(25)
+adb("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS", check=False)
 adb("install", "-r", apk)
 print("instalado:", re.search(r"versionName=\S+", adb("shell", "dumpsys", "package", PACOTE)).group())
 adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
-adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
 adb("logcat", "-G", "8M", check=False)
 time.sleep(2)
