@@ -108,6 +108,9 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          # O SwiftShader padrão não liga os shaders do Godot (conta os blocos de uniformes no
+          # limite de 261 vetores) e a tela sai vazia. O ANGLE respeita o OpenGL ES 3.
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           script: python3 -u ferramentas/testar-android.py saida/troco-miudo-emulador.apk fotos saida/troco-miudo.apk
       - uses: actions/upload-artifact@v7
         if: always()
