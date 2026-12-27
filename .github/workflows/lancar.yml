@@ -1,5 +1,6 @@
 # A cada envio: roda os testes. Em main, se a versão do project.godot ainda não
 # saiu, gera o APK assinado, joga uma semana no emulador e publica a release.
+# O ramo teste faz o mesmo sem publicar.
 name: Lançar
 on:
   push:
@@ -45,7 +46,7 @@ jobs:
 
   apk:
     needs: testes
-    if: needs.testes.outputs.nova && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: needs.testes.outputs.nova && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/teste') && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -106,13 +107,19 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: python3 -u ferramentas/testar-android.py saida/troco-miudo-emulador.apk fotos
+          script: python3 -u ferramentas/testar-android.py saida/troco-miudo-emulador.apk fotos saida/troco-miudo.apk
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: fotos-android, path: fotos, if-no-files-found: ignore }
+      # No ramo teste, as telas saem também no registro, em base64.
+      - if: always() && github.ref == 'refs/heads/teste'
+        run: |
+          sudo apt-get install -yq imagemagick >/dev/null
+          for f in fotos/*.png; do convert "$f" -resize 540x -quality 80 t.jpg; base64 -w 4000 t.jpg | sed "s/^/TELA $(basename "$f" .png) /"; done
 
   publicar:
     needs: [testes, apk, android]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

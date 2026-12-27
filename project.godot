@@ -5,7 +5,7 @@ config_version=5
 
 config/name="Troco Miúdo"
 config/description="Tycoon casual de feira brasileira."
-config/version="1.0.0"
+config/version="1.0.1"
 run/main_scene="res://cena/principal.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/quit_on_go_back=false

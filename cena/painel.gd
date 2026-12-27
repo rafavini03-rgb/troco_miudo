@@ -214,7 +214,7 @@ static func atributo(j: Jogo, banca: int, parte: String, g: int, n: int, g2 := 0
 		"banca":
 			a = Grana.unidades(j.eco.exposicao(g, n))
 			d = Grana.unidades(j.eco.exposicao(g2, n2)) if g2 else ""
-			return "Expõe %s de cada" % (a + (" » " + d if d and d != a else ""))
+			return "Expõe %s" % (a + (" » " + d if d and d != a else " de cada"))
 		"repositor":
 			a = Grana.unidades(j.eco.carga(g, n))
 			d = Grana.unidades(j.eco.carga(g2, n2)) if g2 else ""

@@ -160,3 +160,12 @@ print("segunda-feira da semana 2, com o progresso guardado:", m[0])
 if PACOTE in adb("logcat", "-d", "-b", "crash", check=False):
     falhar("Houve uma queda")
 print("nenhuma falha registrada")
+
+# O APK do celular é ARM. O emulador traduz ARM64, então dá para ver se ele abre.
+if len(sys.argv) > 3:
+    adb("uninstall", PACOTE)
+    adb("install", "-r", sys.argv[3])
+    m = abrir()
+    esperar(r"^venda 1 de", 90, lambda: tocar(ponto("rua")))
+    foto("9-apk-do-celular")
+    print("o APK ARM do celular instala, abre e vende neste emulador:", m[0])

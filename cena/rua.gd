@@ -653,8 +653,8 @@ func _efeitos() -> void:
 		var larg := Tema.FONTE.get_string_size(f.texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x / E + 8.0
 		var o := _origem_do_lote(f.lote)
 		var x: float = clampf(f.pos.x - larg * 0.5, _cam + 3.0, _cam + _visivel() - larg - 3.0) if _na_vista(f.lote) else f.pos.x - larg * 0.5
-		var r := Rect2(Vector2(x, minf(f.pos.y - 66.0, o.y + 112.0)).round(), Vector2(larg, 14).round())
+		var r := Rect2(Vector2(x, o.y + 66.0).round(), Vector2(larg, 14).round())
 		draw_rect(r.grow(1.0), Tema.TINTA)
 		draw_rect(r, Color("fff4d0"))
-		draw_rect(Rect2(clampf(f.pos.x, r.position.x + 3, r.end.x - 5), r.end.y, 3, 4), Color("fff4d0"))
+		draw_rect(Rect2(clampf(f.pos.x, r.position.x + 3, r.end.x - 5), r.end.y, 3, 5), Color("fff4d0"))
 		_texto(r.position + Vector2(4, 10.5), f.texto, 17, Color("a3302a"), Color.TRANSPARENT, false)
