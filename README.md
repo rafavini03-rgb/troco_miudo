@@ -29,6 +29,6 @@ godot --headless -s ferramentas/ritmo.gd -- 1 20    # joga sozinho 20 semanas, p
 
 ## Publicar
 
-Suba `config/version` no `project.godot` (padrão X.Y.Z), atualize `loja/novidades.md` e envie para `main`. O GitHub testa, gera o APK assinado, joga uma semana inteira em um emulador e publica a release `vX.Y.Z`. Com a versão repetida, só os testes rodam.
+Suba `config/version` no `project.godot` (padrão X.Y.Z), atualize `loja/novidades.md` e envie para `main`. O GitHub testa, gera o APK assinado, joga uma semana inteira em um emulador e publica a release `vX.Y.Z`. Com a versão repetida, só os testes rodam. Para ensaiar sem publicar, envie para o ramo `teste`: ele faz tudo menos a release e deixa as telas do emulador no registro.
 
 A assinatura usa os segredos `ANDROID_CHAVE_BASE64` e `ANDROID_SENHA`. O identificador `br.com.addes.trocomiudo` e a chave não podem mudar: o Android recusaria a atualização. O workflow confere os dois contra a versão no ar.
