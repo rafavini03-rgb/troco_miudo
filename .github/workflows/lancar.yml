@@ -1,0 +1,142 @@
+# A cada envio: roda os testes. Em main, se a versão do project.godot ainda não
+# saiu, gera o APK assinado, joga uma semana no emulador e publica a release.
+name: Lançar
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lancar-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  GODOT_VERSAO: 4.7.2
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      nova: ${{ steps.v.outputs.nova }}
+      versao: ${{ steps.v.outputs.versao }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Baixar o Godot
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSAO-stable"
+          f="Godot_v$GODOT_VERSAO-stable_linux.x86_64"
+          curl -fsSLO "$base/$f.zip" && curl -fsSL "$base/SHA512-SUMS.txt" | grep " $f.zip$" | sha512sum -c -
+          unzip -q "$f.zip" -d "$RUNNER_TEMP" && rm "$f.zip" && mv "$RUNNER_TEMP/$f" "$RUNNER_TEMP/godot"
+      - run: '"$RUNNER_TEMP/godot" --headless --import'
+      - run: '"$RUNNER_TEMP/godot" --headless -s testes/rodar.gd'
+      - name: Conferir se a versão já saiu
+        id: v
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          v="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)"
+          grep -qxE '[0-9]+\.[0-9]{1,2}\.[0-9]{1,2}' <<<"$v" || { echo "::error::Versão fora do padrão X.Y.Z: $v"; exit 1; }
+          echo "versao=$v" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$v" --silent 2>/dev/null; then
+            echo "::notice::A versão $v já está publicada. Para lançar outra, suba config/version no project.godot."
+          else
+            echo "nova=sim" >> "$GITHUB_OUTPUT"
+          fi
+
+  apk:
+    needs: testes
+    if: needs.testes.outputs.nova && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Conferir os segredos
+        env:
+          CHAVE: ${{ secrets.ANDROID_CHAVE_BASE64 }}
+          SENHA: ${{ secrets.ANDROID_SENHA }}
+        run: |
+          [ -n "$CHAVE" ] || { echo "::error::Falta o segredo ANDROID_CHAVE_BASE64"; exit 1; }
+          [ -n "$SENHA" ] || { echo "::error::Falta o segredo ANDROID_SENHA"; exit 1; }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '17' }
+      - name: Baixar o Godot e os modelos do Android
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSAO-stable"
+          cd "$RUNNER_TEMP"
+          f="Godot_v$GODOT_VERSAO-stable_linux.x86_64.zip"; m="Godot_v$GODOT_VERSAO-stable_export_templates.tpz"
+          curl -fsSLO "$base/$f"; curl -fsSLO "$base/$m"
+          curl -fsSL "$base/SHA512-SUMS.txt" | grep -E " ($f|$m)$" | sha512sum -c -
+          unzip -q "$f" && mv "${f%.zip}" godot
+          d="$HOME/.local/share/godot/export_templates/$GODOT_VERSAO.stable"; mkdir -p "$d"
+          unzip -qj "$m" templates/android_release.apk templates/android_debug.apk templates/version.txt -d "$d"
+      - name: Gerar os APKs assinados
+        env:
+          CHAVE: ${{ secrets.ANDROID_CHAVE_BASE64 }}
+          ANDROID_SENHA: ${{ secrets.ANDROID_SENHA }}
+          ANDROID_CHAVE_ARQUIVO: ${{ runner.temp }}/chave.jks
+        run: |
+          printf %s "$CHAVE" | base64 -d > "$ANDROID_CHAVE_ARQUIVO"
+          trap 'rm -f "$ANDROID_CHAVE_ARQUIVO"' EXIT
+          GODOT="$RUNNER_TEMP/godot" bash ferramentas/exportar.sh
+      - name: Conferir assinatura, pacote e continuidade
+        run: |
+          link="https://github.com/$GITHUB_REPOSITORY/releases/latest/download/troco-miudo.apk"
+          bash ferramentas/conferir-apk.sh saida/troco-miudo.apk '${{ needs.testes.outputs.versao }}' "$link"
+          bash ferramentas/conferir-apk.sh saida/troco-miudo-emulador.apk '${{ needs.testes.outputs.versao }}' "$link"
+      - uses: actions/upload-artifact@v7
+        with: { name: apks, path: saida/*.apk, retention-days: 7 }
+
+  # O emulador é x86_64: joga com o mesmo jogo, compilado para ele.
+  android:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: apks, path: saida }
+      - name: Liberar a aceleração do emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 -u ferramentas/testar-android.py saida/troco-miudo-emulador.apk fotos
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: fotos-android, path: fotos, if-no-files-found: ignore }
+
+  publicar:
+    needs: [testes, apk, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSAO: ${{ needs.testes.outputs.versao }}
+      TAG: v${{ needs.testes.outputs.versao }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: apks, path: saida }
+      - name: Publicar a release
+        run: |
+          # Nasce como rascunho: o launcher nunca vê uma versão pela metade.
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Troco Miúdo $VERSAO" --notes-file loja/novidades.md
+          gh release upload "$TAG" saida/troco-miudo.apk --clobber
+          gh release edit "$TAG" --target "$GITHUB_SHA" --draft=false --latest
+      - name: Baixar pelo link público, sem credenciais
+        run: |
+          link="https://github.com/$GITHUB_REPOSITORY/releases/latest/download/troco-miudo.apk"
+          for i in 1 2 3 4 5 6; do
+            env -u GH_TOKEN curl -fsSL -o baixado.apk "$link" && cmp baixado.apk saida/troco-miudo.apk && { sha256sum baixado.apk; exit 0; }
+            sleep 10
+          done
+          echo "::error::O link público não entrega o APK publicado"; exit 1

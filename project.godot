@@ -1,0 +1,48 @@
+; Configuração do Godot. O editor também grava aqui.
+config_version=5
+
+[application]
+
+config/name="Troco Miúdo"
+config/description="Tycoon casual de feira brasileira."
+config/version="1.0.0"
+run/main_scene="res://cena/principal.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/quit_on_go_back=false
+boot_splash/bg_color=Color(1, 0.811765, 0.415686, 1)
+boot_splash/show_image=true
+boot_splash/image="res://arte/icone.png"
+boot_splash/stretch_mode=0
+boot_splash/use_filter=false
+config/icon="res://arte/icone.png"
+
+[autoload]
+
+Sons="*res://cena/sons.gd"
+
+[debug]
+
+gdscript/warnings/integer_division=0
+
+[display]
+
+window/size/viewport_width=360
+window/size/viewport_height=640
+window/size/window_width_override=432
+window/size/window_height_override=936
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.35, 0.21, 0.31, 1)

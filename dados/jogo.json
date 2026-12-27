@@ -1,0 +1,82 @@
+{
+  "inicio": { "moedas": 1, "estoque": [3, 2] },
+  "tempo": {
+    "duracao_dia": 60,
+    "ultima_chegada": 4,
+    "xepa_segundos": 15,
+    "xepa_unidades": 2,
+    "dias": [
+      { "nome": "Segunda", "curto": "Seg", "fregueses": 1, "receita": 1, "feira": false },
+      { "nome": "Terça", "curto": "Ter", "fregueses": 1, "receita": 1, "feira": false },
+      { "nome": "Quarta", "curto": "Qua", "fregueses": 1, "receita": 1, "feira": false },
+      { "nome": "Quinta", "curto": "Qui", "fregueses": 1, "receita": 1, "feira": false },
+      { "nome": "Sexta", "curto": "Sex", "fregueses": 1, "receita": 1, "feira": false },
+      { "nome": "Sábado", "curto": "Sáb", "fregueses": 2, "receita": 1.5, "feira": true },
+      { "nome": "Domingo", "curto": "Dom", "fregueses": 3, "receita": 2, "feira": true }
+    ]
+  },
+  "fregueses": {
+    "intervalo": 2.4,
+    "variacao": 0.35,
+    "primeiro": 0.6,
+    "caminhada": 2.2,
+    "ate_o_caixa": 0.5,
+    "paciencia_produto": 7,
+    "paciencia_sacola": 13,
+    "paciencia_caixa": 11,
+    "fila_maxima": 8
+  },
+  "feirante": {
+    "tempo_repor": 0.8,
+    "tempo_separar": 0.55,
+    "tempo_cobrar": 0.45,
+    "reposicao": 0.5,
+    "toques_guardados": 3
+  },
+  "atributos": {
+    "exposicao": 6,
+    "pedido_por_exposicao": 6,
+    "carga": 3,
+    "viagem": 3.0,
+    "atendimento": 1.5,
+    "cobranca": 1.2,
+    "tempo_minimo": 0.18
+  },
+  "graus": [
+    { "custo": 1, "crescimento_custo": 1.1497569953977, "crescimento": 1.11, "salto": 1, "evoluir": 3e6 },
+    { "custo": 2.5e6, "crescimento_custo": 1.155, "crescimento": 1.136, "salto": 3, "evoluir": 1e13 },
+    { "custo": 8e12, "crescimento_custo": 1.16, "crescimento": 1.143, "salto": 4, "evoluir": 5e19 },
+    { "custo": 4e19, "crescimento_custo": 1.165, "crescimento": 1.149, "salto": 5, "evoluir": 5e26 },
+    { "custo": 4e26, "crescimento_custo": 1.17, "crescimento": 1.154, "salto": 6, "evoluir": 0 }
+  ],
+  "custo_por_parte": { "banca": 1, "repositor": 1, "atendente": 1.5, "caixa": 1.5 },
+  "bancas": [
+    {
+      "id": "frutas", "nome": "Frutas", "titulo": "Banca de frutas", "alimento": true, "resumo": "Banana e laranja fresquinhas.",
+      "espaco": 0, "custo": 1,
+      "contratar": { "repositor": 25, "atendente": 60, "caixa": 90 },
+      "produtos": [
+        { "id": "banana", "nome": "banana", "pergunta": "Acabou a banana?", "preco": 2, "peso": 55 },
+        { "id": "laranja", "nome": "laranja", "pergunta": "Acabou a laranja?", "preco": 4, "peso": 45 }
+      ]
+    },
+    {
+      "id": "pastel", "nome": "Pastel", "titulo": "Banca de pastel", "alimento": true, "resumo": "Queijo e carne, fritos na hora. Vende bem mais caro que fruta.",
+      "espaco": 10000, "custo": 12,
+      "contratar": { "repositor": 400, "atendente": 900, "caixa": 1400 },
+      "produtos": [
+        { "id": "queijo", "nome": "pastel de queijo", "pergunta": "Cadê o de queijo?", "preco": 40, "peso": 50 },
+        { "id": "carne", "nome": "pastel de carne", "pergunta": "Cadê o de carne?", "preco": 48, "peso": 50 }
+      ]
+    },
+    {
+      "id": "roupas", "nome": "Roupas", "titulo": "Banca de roupas", "alimento": false, "resumo": "Camiseta e boné. Cada venda vale muito, mas não entra na xepa.",
+      "espaco": 1500000, "custo": 180,
+      "contratar": { "repositor": 12000, "atendente": 25000, "caixa": 40000 },
+      "produtos": [
+        { "id": "camiseta", "nome": "camiseta", "pergunta": "Acabou a camiseta?", "preco": 1000, "peso": 55 },
+        { "id": "bone", "nome": "boné", "pergunta": "Acabou o boné?", "preco": 800, "peso": 45 }
+      ]
+    }
+  ]
+}
